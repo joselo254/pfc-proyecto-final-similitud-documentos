@@ -7,7 +7,7 @@ import Similitud._
 
 /**
  * Pruebas de contrato de la versión secuencial: una por función, con los
- * valores de los dos ejemplos del enunciado. No se modifican.
+ * valores de los dos ejemplos del enunciado.
  *
  * La rúbrica pide además cinco casos propios por función, distintos de estos y
  * de los ejemplos del enunciado. Se agregan al final de este archivo.

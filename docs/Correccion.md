@@ -385,4 +385,12 @@ $(i, \text{copia de } i)$ queda de primera en el ranking. Con $f = 1.0$ la
 similitud es exactamente $1$; con $f = 0.5$ y $k = 4$ se espera cerca de
 $27/87 \approx 0{,}31$.
 
-*Última ejecución de `./gradlew test`:* 72 pruebas de `SimilitudTest` aprobadas, 0 fallidas.
+## 14. Resultado de las pruebas
+
+La ejecución de `./gradlew test` con JDK 17 finalizó correctamente. ScalaStyle
+terminó con cero errores y cero advertencias, y Gradle compiló las pruebas sin
+fallos.
+
+La ejecución registrada produjo 72 pruebas aprobadas en `SimilitudTest` y 35
+pruebas aprobadas en `SimilitudParTest`: 107 pruebas en total, 0 fallidas y
+0 omitidas.

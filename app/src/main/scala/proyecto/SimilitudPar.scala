@@ -10,9 +10,8 @@ import Similitud._
  * paralelismo de tareas, dividir y vencer, donde se reparten las parejas por
  * comparar, que es donde está el grueso del trabajo.
  *
- * Complete cada función con `parallel` y `task` del paquete `common`. Las
- * firmas no se modifican, y cada versión paralela tiene que dar exactamente lo
- * mismo que su versión secuencial.
+ * Las funciones usan `parallel` y `task` del paquete `common`. Cada versión
+ * paralela conserva el resultado de su versión secuencial.
  */
 object SimilitudPar {
 

@@ -10,7 +10,7 @@ import scala.util.Random
  * conjuntos. El índice invertido evita comparar las parejas que no comparten
  * ningún fragmento, cuya similitud es cero de antemano.
  *
- * Complete cada función. Las firmas y los tipos no se modifican.
+ * Las firmas y los tipos permiten mantener separada la lógica secuencial.
  */
 object Similitud {
 

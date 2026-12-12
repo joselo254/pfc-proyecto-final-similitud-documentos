@@ -14,12 +14,9 @@ Aquí van los cuatro informes que pide el enunciado, en Markdown:
   del enunciado y la lectura de los resultados según la ley de Amdahl.
 - `Conclusiones.md`: lo que queda del proyecto.
 
-`Proceso.md` y `Correccion.md` ya existen y traen un ejemplo de lo que se
-espera: el primero sigue la traza de `factorial(5)` con recursión de cola y
-dibuja la pila con `mermaid`; el segundo argumenta por inducción estructural la
-corrección del factorial y del máximo de una lista, y con estado, invariante y
-transformación la de sus versiones iterativas. El informe del proyecto reemplaza
-ese contenido y sigue la misma forma sobre las funciones del enunciado.
+`Proceso.md` sigue la traza de `fragmentos` y explica la traducción de las
+expresiones `for`; `Correccion.md` argumenta la corrección de las funciones
+secuenciales y registra sus casos de prueba.
 
 La inducción del ejemplo se traslada a este proyecto por el vector que recorre
 `fragmentos`: el caso base es un vector más corto que `k` y el paso de inducción
