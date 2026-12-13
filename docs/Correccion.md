@@ -18,7 +18,7 @@ invertido es $I_k(C) = \{ g \mapsto \{ i \mid g \in H_k(d_i) \} \}$.
 **Método.** Para cada función se da primero su especificación y luego el
 argumento:
 
-- La única función recursiva, `fragmentos`, se demuestra por **inducción
+- Las funciones recursivas, `fragmentos` (sección 2) y `similitudesPar` (sección 14), se demuestran por **inducción
   estructural** sobre la longitud del vector.
 - Las funciones construidas con `foldLeft` se demuestran con una **invariante**
   del acumulador.
@@ -357,10 +357,11 @@ pruebas propias documenta este comportamiento. $\blacksquare$
 ## 13. Casos de prueba
 
 Las pruebas son de ScalaTest, están en `app/src/test/scala/proyecto/SimilitudTest.scala`
+(versión secuencial) y `SimilitudParTest.scala` (versión paralela)
 y se ejecutan con `./gradlew test`, que deja el reporte en
 `app/build/reports/tests/test/index.html`.
 
-El archivo contiene las 12 pruebas de contrato del enunciado (una por función,
+`SimilitudTest.scala` contiene las 12 pruebas de contrato del enunciado (una por función,
 con los valores de los dos ejemplos) y **cinco casos propios por cada una de las
 doce funciones**, distintos de esos ejemplos:
 
@@ -378,6 +379,16 @@ doce funciones**, distintos de esos ejemplos:
 | `ranking` | Umbral inclusivo; desempate por posición; tope uno; sin mediciones; tope cero. |
 | `detectarDirecto` | Desempate y orden; truncado por `p`; umbral inclusivo; umbral `0.0` (incluye similitud cero); copias exactas con `corpusConCopias`. |
 | `detectarConIndice` | Parejas candidatas; umbral más alto; sin fragmentos en común; corpus vacío, de un documento o más corto que `k`; copias al 50 % y coincidencia con la directa. |
+| `huellasPar` | Corpus vacío; un documento; documento más corto que `k`; corpus impar al azar con `k = 2`; `k = 1`. |
+| `similitudesPar` | Vector de parejas vacío; valor conocido `J(e0, e1) = 0,75`; corte cero o negativo; varios cortes sobre un corpus al azar; orden de las parejas. |
+| `fusionar` | Dos índices vacíos; claves disjuntas; primer índice vacío; mismo documento repetido sin duplicar; conmutatividad. |
+| `indiceInvertidoPar` | Sin huellas; un documento; posiciones desplazadas de la mitad derecha; corpus impar al azar; corpus con copias. |
+| `detectarDirectoPar` | Corpus vacío; orden y desempate; umbral mayor que 1; `p = 1`; copias exactas. |
+| `detectarConIndicePar` | Corpus vacío; parejas candidatas con su similitud; umbral más alto; copias exactas igual que el directo; umbral mayor que 1. |
+
+`SimilitudParTest.scala` contiene las 5 pruebas de contrato de la versión paralela, que comparan
+cada función contra la secuencial, y **cinco casos propios por cada una de las seis funciones
+paralelas** (35 pruebas en total).
 
 Las pruebas con `corpusConCopias` usan el generador con una pareja de respuesta
 conocida: si la copia toma la fracción $f$ inicial de un documento, la pareja
@@ -385,7 +396,104 @@ $(i, \text{copia de } i)$ queda de primera en el ranking. Con $f = 1.0$ la
 similitud es exactamente $1$; con $f = 0.5$ y $k = 4$ se espera cerca de
 $27/87 \approx 0{,}31$.
 
-## 14. Resultado de las pruebas
+## 14. Corrección de las funciones paralelas
+
+Cada función paralela debe devolver **exactamente** lo mismo que su versión
+secuencial. Las funciones usan `parallel` solo para evaluar a la vez dos
+expresiones independientes, sin estado mutable compartido, de modo que
+`parallel(a, b)` produce el mismo par $(a, b)$ que se obtendría evaluándolas una
+tras otra. La corrección de cada función paralela se reduce entonces a la de su
+versión secuencial y a cómo se combinan los dos resultados.
+
+### 14.1 `huellasPar`
+
+Si $|c| < 2$ es `huellas(c, k)`. Si no, con $m = \lfloor |c|/2 \rfloor$ devuelve
+
+```math
+\texttt{huellas}(c.\text{take}(m), k) \mathbin{+\!\!+} \texttt{huellas}(c.\text{drop}(m), k)
+```
+
+`huellas` es un `map`: el elemento $i$ solo depende del documento $i$. Para todo
+`map` se cumple $\text{map}(f)(xs \mathbin{+\!\!+} ys) = \text{map}(f)(xs) \mathbin{+\!\!+} \text{map}(f)(ys)$,
+y $c = c.\text{take}(m) \mathbin{+\!\!+} c.\text{drop}(m)$. Por lo tanto el resultado
+es `huellas(c, k)`. $\blacksquare$
+
+### 14.2 `similitudesPar`
+
+Se demuestra por inducción sobre $|ps|$ que `similitudesPar(hs, ps, corte)`
+$=$ `similitudes(hs, ps)`.
+
+**Caso base:** $|ps| \leq corte$ o $|ps| < 2$. Devuelve `similitudes(hs, ps)`
+directamente.
+
+**Caso de inducción:** $|ps| > corte$ y $|ps| \geq 2$. Sea $m = \lfloor |ps|/2 \rfloor \geq 1$.
+`splitAt(m)` produce $a$ y $b$ con $ps = a \mathbin{+\!\!+} b$, $|a| = m < |ps|$ y
+$|b| = |ps| - m < |ps|$. Por la hipótesis de inducción (HI), los dos llamados
+recursivos devuelven `similitudes(hs, a)` y `similitudes(hs, b)`. Como
+`similitudes` es un `map` sobre `ps`,
+
+```math
+\texttt{similitudes}(hs, a) \mathbin{+\!\!+} \texttt{similitudes}(hs, b) = \texttt{similitudes}(hs, a \mathbin{+\!\!+} b) = \texttt{similitudes}(hs, ps)
+```
+
+**Terminación.** La longitud de $ps$ decrece estrictamente en cada llamado
+recursivo, y la guarda $|ps| < 2$ detiene la recursión aunque `corte` sea 0 o
+negativo. $\blacksquare$
+
+### 14.3 `fusionar`
+
+`fusionar(i1, i2)` recorre las entradas $(g, docs)$ de `i2` con `foldLeft`,
+partiendo de `i1`, y en cada una hace $acc(g) := acc(g) \cup docs$ (con
+$\emptyset$ si $g$ no estaba).
+
+**Invariante:** después de procesar un subconjunto $S$ de las entradas de `i2`,
+para todo $g$ se tiene $acc(g) = i_1(g) \cup \bigcup_{(g, docs) \in S} docs$
+(con $i_1(g) = \emptyset$ si $g \notin \text{dom}(i_1)$), y el dominio de $acc$ es
+$\text{dom}(i_1) \cup \{ g \mid (g, \_) \in S \}$.
+
+- *Inicio:* $S = \emptyset$ y $acc = i_1$.
+- *Conservación:* al procesar $(g, docs)$ solo cambia la entrada de $g$, a la que
+  se le une $docs$.
+- *Final:* con $S$ igual a todas las entradas de `i2`, para todo $g$ se tiene
+  $\text{fusionar}(g) = i_1(g) \cup i_2(g)$ sobre $\text{dom}(i_1) \cup \text{dom}(i_2)$.
+
+Como la unión de conjuntos es conmutativa, asociativa e idempotente, el resultado
+no depende del orden de recorrido y `fusionar(i1, i2) == fusionar(i2, i1)`.
+$\blacksquare$
+
+### 14.4 `indiceInvertidoPar`
+
+Si $|hs| < 2$ es `indiceInvertido(hs)`. Si no, sea $m = \lfloor |hs|/2 \rfloor$,
+$L = hs.\text{take}(m)$ y $R = hs.\text{drop}(m)$. Por la corrección de
+`indiceInvertido` (sección 8):
+
+```math
+I(L) = \{ g \mapsto \{ i < m \mid g \in H_i \} \}, \qquad
+I(R) = \{ g \mapsto \{ i - m \mid i \geq m,\ g \in H_i \} \}
+```
+
+La segunda expresión muestra el desplazamiento: dentro de $R$ las posiciones
+empiezan en 0, así que el documento $i$ del corpus completo aparece como $i - m$.
+Al sumar $m$ a cada posición se obtiene $\{ g \mapsto \{ i \geq m \mid g \in H_i \} \}$, y
+`fusionar` (14.3) une las dos mitades:
+
+```math
+\{ g \mapsto \{ i < m \mid g \in H_i \} \cup \{ i \geq m \mid g \in H_i \} \} = \{ g \mapsto \{ i \mid g \in H_i \} \} = I(hs)
+```
+
+Sin la corrección de $+m$, los documentos de la mitad derecha quedarían con las
+posiciones de la mitad y el índice apuntaría a documentos equivocados.
+$\blacksquare$
+
+### 14.5 `detectarDirectoPar` y `detectarConIndicePar`
+
+Siguen los mismos pasos que sus versiones secuenciales, sustituyendo cada etapa
+por su versión paralela, que por 14.1 a 14.4 devuelve el mismo resultado. Por lo
+tanto `detectarDirectoPar` $=$ `detectarDirecto` y
+`detectarConIndicePar` $=$ `detectarConIndice` para toda entrada y, para
+$\tau > 0$, también coinciden entre sí (sección 12). $\blacksquare$
+
+## 15. Resultado de las pruebas
 
 La ejecución de `./gradlew test` con JDK 17 finalizó correctamente. ScalaStyle
 terminó con cero errores y cero advertencias, y Gradle compiló las pruebas sin
