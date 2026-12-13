@@ -2,10 +2,20 @@
 
 Fundamentos de Programación Funcional y Concurrente — Universidad del Valle
 
+## Integrantes
+
+| Nombre completo | Código |
+|---|---|
+| Jose Emanuel Cuervo Buitrago | 2559905-3743 |
+| Jhon David Ceballos Yate | 2559724-3743 |
+| Sergio Alejandro Quintero Bolivar | 2559869-3743 |
+| Santiago Grajales Cardozo | 2559791-3743 |
+
 ## 1. Alcance del informe
 
 De las doce funciones de la solución secuencial, `fragmentos` es la única que
-se define con recursión propia. Las demás se resuelven con funciones de orden
+se define con recursión propia (en la versión paralela, también
+`similitudesPar`, sección 5). Las demás se resuelven con funciones de orden
 superior sobre colecciones inmutables (`map`, `filter`, `foldLeft`, `flatMap`,
 `sortWith`, `take`), y `parejas` con una expresión `for` con `yield`.
 
@@ -208,32 +218,82 @@ Para el índice `Map(⟨a⟩ → {5,1,3}, ⟨b⟩ → {3,1})`:
 Ordenar el conjunto antes de usar `parejas(m)` garantiza que cada pareja salga
 con `i < j`; `distinct` elimina las que aparecen por más de un fragmento.
 
-## 5. Proceso de `similitudesPar`
+## 5. `similitudesPar`: recursión de dividir y vencer
 
-La función paralela usa dividir y vencer sobre `ps`. Si el tamaño del vector
-es menor o igual al corte, llama a `similitudes`; en caso contrario lo divide
-por la mitad y ejecuta ambos subproblemas con `parallel`.
+```scala
+def similitudesPar(hs: Vector[Huella], ps: Vector[Pareja],
+                   corte: Int): Vector[Medicion] = {
+  if (ps.length <= corte || ps.length < 2) similitudes(hs, ps)
+  else {
+    val (a, b) = ps.splitAt(ps.length / 2)
+    val (ra, rb) = parallel(similitudesPar(hs, a, corte),
+      similitudesPar(hs, b, corte))
+    ra ++ rb
+  }
+}
+```
 
-Para `ps = ⟨(0,1),(0,2),(1,2),(1,3),(2,3)⟩` y `corte = 2`, el proceso es:
+**Tipo de recursión.** Es recursión **en árbol**: cada llamado que no es base
+genera dos llamados recursivos, uno por mitad. No es de cola, porque después de
+que vuelven los dos todavía queda `ra ++ rb`.
+
+**Casos.**
+
+- *Caso base:* `ps.length <= corte` (quedan pocas parejas, se resuelven con
+  `similitudes`) o `ps.length < 2`. La segunda condición evita la recursión
+  infinita si el corte es 0 o negativo: un vector de una pareja ya no se puede
+  partir en dos mitades más cortas.
+- *Caso recursivo:* se parte `ps` con `splitAt(ps.length / 2)`; cada mitad es
+  estrictamente más corta que `ps`, y los dos resultados se concatenan en el
+  orden original.
+
+### 5.1 Ejemplo: cinco parejas y `corte = 2`
+
+Sean `P1 = (0,1)`, `P2 = (0,2)`, `P3 = (1,2)`, `P4 = (1,3)` y `P5 = (2,3)`, y
+`ps = ⟨P1, P2, P3, P4, P5⟩`. Llamamos `S1, ..., S5` a los llamados en el orden en
+que se crean, y `R2`, `R4` y `R5` a los resultados de `similitudes` sobre sus
+parejas.
 
 ```mermaid
 flowchart TD
-    A["similitudesPar(5 parejas, corte 2)"]
-    B["similitudesPar(3 parejas, corte 2)"]
-    C["similitudesPar(2 parejas, corte 2)"]
-    D["similitudesPar(3 parejas, corte 2)"]
-    E["similitudes(3 parejas)"]
-    F["similitudes(2 parejas)"]
-    A --> B
-    A --> C
-    B --> D
-    B --> E
-    D -->|mitades posteriores| E
-    C --> F
+    S1["S1: similitudesPar(P1..P5), 5 parejas"] -->|"primera mitad: 2"| S2["S2: similitudesPar(P1, P2)"]
+    S1 -->|"segunda mitad: 3"| S3["S3: similitudesPar(P3, P4, P5)"]
+    S2 --> R2["similitudes(2 parejas) = R2"]
+    S3 -->|"primera mitad: 1"| S4["S4: similitudesPar(P3)"]
+    S3 -->|"segunda mitad: 2"| S5["S5: similitudesPar(P4, P5)"]
+    S4 --> R4["similitudes(1 pareja) = R4"]
+    S5 --> R5["similitudes(2 parejas) = R5"]
 ```
 
-El diagrama anterior muestra una división conceptual. Como `ps.splitAt(5/2)`
-genera una mitad de tres parejas y otra de dos, el caso base resuelve ambas
-entradas sin volver a dividir cuando quedan dos o menos. Los resultados
-parcialmente ordenados se concatenan con `ra ++ rb`, por lo que la posición
-original de las parejas se conserva.
+Como `parallel` evalúa las dos ramas a la vez, cada rama corre en su propio hilo
+y tiene su propia pila. La tabla sigue el orden en que se vería la pila si un
+solo hilo recorriera el árbol de izquierda a derecha; el árbol y la forma de
+combinar los resultados son los mismos en la ejecución paralela.
+
+| Paso | Qué ocurre | Pila (base → tope) |
+|---|---|---|
+| 1 | `S1`: `5 <= 2` es falso y `5 < 2` es falso. `splitAt(2)` da `a = ⟨P1,P2⟩` y `b = ⟨P3,P4,P5⟩`. Se lanzan `S2` y `S3` con `parallel`. | `S1[ra ++ rb pendiente]` |
+| 2 | `S2`: `2 <= 2` es verdadero. **Caso base**: `similitudes(⟨P1,P2⟩) = R2`. | `S1`, `S2 → R2` |
+| 3 | Sale `S2`; `S1` guarda `ra = R2`. | `S1` |
+| 4 | `S3`: `3 <= 2` es falso. `splitAt(1)` da `⟨P3⟩` y `⟨P4,P5⟩`. Se lanzan `S4` y `S5`. | `S1`, `S3[ra ++ rb pendiente]` |
+| 5 | `S4`: `1 <= 2`. **Caso base**: `R4 = similitudes(⟨P3⟩)`. | `S1`, `S3`, `S4 → R4` |
+| 6 | Sale `S4`; `S3` guarda `ra = R4`. | `S1`, `S3` |
+| 7 | `S5`: `2 <= 2`. **Caso base**: `R5 = similitudes(⟨P4,P5⟩)`. | `S1`, `S3`, `S5 → R5` |
+| 8 | Sale `S5`. `S3` calcula `R4 ++ R5` y devuelve `⟨m3, m4, m5⟩`. | `S1`, `S3 → R4 ++ R5` |
+| 9 | Sale `S3`. `S1` calcula `R2 ++ (R4 ++ R5)`, que tiene las 5 mediciones en el orden de `ps`. | `S1 → resultado` |
+| 10 | Sale `S1`. La pila queda vacía. | — |
+
+### 5.2 Análisis
+
+- **Profundidad:** cada nivel divide el vector por la mitad, así que hay unos
+  $\log_2(|ps| / \text{corte})$ niveles. Con $n = 400$ (79 800 parejas) y
+  `corte = 128` la recursión baja 10 niveles y termina en unas 1024 hojas de
+  unas 78 parejas cada una; con `corte = 8` serían unas 16 000 hojas, que es
+  el costo de crear tareas que se discute en el informe de paralelización.
+- **Orden:** como se concatena `ra ++ rb` y `ps = a ++ b`, la posición de cada
+  medición coincide con la de su pareja en `ps`, igual que en la versión
+  secuencial.
+- **Funciones paralelas no recursivas:** `huellasPar` e `indiceInvertidoPar`
+  dividen una sola vez en dos mitades y llaman a las funciones secuenciales;
+  `fusionar` es un `foldLeft` sobre el segundo índice. Por eso no generan una
+  pila de llamados recursivos.

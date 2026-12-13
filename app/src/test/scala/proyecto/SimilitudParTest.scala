@@ -28,6 +28,18 @@ class SimilitudParTest extends AnyFunSuite {
     ("e3", Vector("el", "paralelismo", "divide", "el", "trabajo", "en",
       "hilos", "independientes")))
 
+  val corpusA: Corpus = Vector(
+    ("a0", Vector("a", "b", "c", "d")),
+    ("a1", Vector("a", "b", "c", "e")),
+    ("a2", Vector("x", "y", "z")),
+    ("a3", Vector("a", "b", "c", "d")))
+
+  val corpusB: Corpus = Vector(
+    ("b0", Vector("uno", "dos", "tres", "cuatro", "cinco")),
+    ("b1", Vector("uno", "dos", "tres", "cuatro", "seis")),
+    ("b2", Vector("tres", "cuatro", "cinco", "seis", "siete")),
+    ("b3", Vector("otro", "texto", "sin", "relacion", "alguna")))
+
   test("huellasPar: da lo mismo que la secuencial") {
     assert(huellasPar(c1, 3) == huellas(c1, 3))
     assert(huellasPar(c2, 3) == huellas(c2, 3))
@@ -183,17 +195,17 @@ class SimilitudParTest extends AnyFunSuite {
     assert(detectarDirectoPar(Vector(), 3, 0.3, 5, 2) == Vector())
   }
 
-  test("detectarDirectoPar: ejemplo 2 del enunciado") {
-    val r = detectarDirectoPar(c2, 3, 0.3, 5, 2)
-    assert(r == Vector((0, 1, 0.75), (2, 3, 0.5)))
+  test("detectarDirectoPar: ordena por similitud y desempata por posición") {
+    assert(detectarDirectoPar(corpusA, 2, 0.5, 10, 2) ==
+      Vector((0, 3, 1.0), (0, 1, 0.5), (1, 3, 0.5)))
   }
 
   test("detectarDirectoPar: umbral mayor que 1 no deja ninguna pareja") {
-    assert(detectarDirectoPar(c2, 3, 1.1, 5, 2) == Vector())
+    assert(detectarDirectoPar(corpusA, 2, 1.1, 5, 2) == Vector())
   }
 
   test("detectarDirectoPar: p = 1 deja solo la más parecida") {
-    assert(detectarDirectoPar(c2, 3, 0.3, 1, 2) == Vector((0, 1, 0.75)))
+    assert(detectarDirectoPar(corpusA, 2, 0.5, 1, 2) == Vector((0, 3, 1.0)))
   }
 
   test("detectarDirectoPar: copias exactas quedan al tope") {
@@ -209,15 +221,13 @@ class SimilitudParTest extends AnyFunSuite {
     assert(detectarConIndicePar(Vector(), 3, 0.3, 5, 2) == Vector())
   }
 
-  test("detectarConIndicePar: ejemplo 1 del enunciado") {
-    val r = detectarConIndicePar(c1, 3, 0.2, 5, 1)
-    assert(r.length == 1 && r(0)._1 == 0 && r(0)._2 == 1)
-    assert(math.abs(r(0)._3 - 2.0 / 6.0) < 1e-9)
+  test("detectarConIndicePar: devuelve las dos parejas candidatas con su similitud") {
+    assert(detectarConIndicePar(corpusB, 3, 0.2, 10, 1) ==
+      Vector((0, 1, 0.5), (0, 2, 0.2)))
   }
 
-  test("detectarConIndicePar: ejemplo 2 del enunciado") {
-    assert(detectarConIndicePar(c2, 3, 0.3, 5, 2) ==
-      Vector((0, 1, 0.75), (2, 3, 0.5)))
+  test("detectarConIndicePar: un umbral más alto deja fuera la pareja de 0.2") {
+    assert(detectarConIndicePar(corpusB, 3, 0.3, 10, 1) == Vector((0, 1, 0.5)))
   }
 
   test("detectarConIndicePar: copias exactas, igual que el directo") {
@@ -228,6 +238,6 @@ class SimilitudParTest extends AnyFunSuite {
   }
 
   test("detectarConIndicePar: umbral mayor que 1 no deja ninguna pareja") {
-    assert(detectarConIndicePar(c2, 3, 1.1, 5, 2) == Vector())
+    assert(detectarConIndicePar(corpusB, 3, 1.1, 5, 2) == Vector())
   }
 }
