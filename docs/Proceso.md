@@ -207,3 +207,33 @@ Para el índice `Map(⟨a⟩ → {5,1,3}, ⟨b⟩ → {3,1})`:
 
 Ordenar el conjunto antes de usar `parejas(m)` garantiza que cada pareja salga
 con `i < j`; `distinct` elimina las que aparecen por más de un fragmento.
+
+## 5. Proceso de `similitudesPar`
+
+La función paralela usa dividir y vencer sobre `ps`. Si el tamaño del vector
+es menor o igual al corte, llama a `similitudes`; en caso contrario lo divide
+por la mitad y ejecuta ambos subproblemas con `parallel`.
+
+Para `ps = ⟨(0,1),(0,2),(1,2),(1,3),(2,3)⟩` y `corte = 2`, el proceso es:
+
+```mermaid
+flowchart TD
+    A["similitudesPar(5 parejas, corte 2)"]
+    B["similitudesPar(3 parejas, corte 2)"]
+    C["similitudesPar(2 parejas, corte 2)"]
+    D["similitudesPar(3 parejas, corte 2)"]
+    E["similitudes(3 parejas)"]
+    F["similitudes(2 parejas)"]
+    A --> B
+    A --> C
+    B --> D
+    B --> E
+    D -->|mitades posteriores| E
+    C --> F
+```
+
+El diagrama anterior muestra una división conceptual. Como `ps.splitAt(5/2)`
+genera una mitad de tres parejas y otra de dos, el caso base resuelve ambas
+entradas sin volver a dividir cuando quedan dos o menos. Los resultados
+parcialmente ordenados se concatenan con `ra ++ rb`, por lo que la posición
+original de las parejas se conserva.
