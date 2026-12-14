@@ -11,7 +11,7 @@ proyecto y cómo se entrega.
 
 ## Integrantes
 
-Esta tabla contiene el nombre completo y el código de cada integrante. Es la
+Llene esta tabla con el nombre completo y el código de cada integrante. Es la
 fuente de identificación del equipo: si un integrante no aparece aquí, se
 considera que no hizo parte del proyecto y su nota individual es 0.0, por más
 commits que tenga. Si falta alguno, la entrega se sanciona con el 20 % de la
@@ -46,8 +46,8 @@ app/src/main/scala/common/
     package.scala         parallel y task, los de clase. No se modifica
 
 app/src/test/scala/proyecto/
-    SimilitudTest.scala      pruebas de la solución secuencial
-    SimilitudParTest.scala    pruebas de equivalencia y la solución paralela
+    SimilitudTest.scala      12 pruebas de contrato de la secuencial
+    SimilitudParTest.scala    5 pruebas de contrato de la paralela
 
 docs/                     los cuatro informes, en Markdown
 ```
@@ -56,8 +56,8 @@ Su código va en `Similitud.scala` y `SimilitudPar.scala`. Los tipos, las
 funciones de generación al azar y las de exploración ya vienen escritas y no se
 modifican.
 
-Las pruebas incluyen casos de contrato basados en los ejemplos del enunciado y
-casos adicionales propios para verificar los límites de cada función.
+Las 17 pruebas que vienen son el contrato con que se califica, y tampoco se
+modifican. Son una por función, con los valores de los ejemplos del enunciado.
 
 La rúbrica pide además **cinco casos de prueba propios por cada función**,
 distintos de esos y de los ejemplos del enunciado. Van donde le resulte más
@@ -76,6 +76,12 @@ La primera vez se demora: Gradle descarga el compilador de Scala y la versión
 de Java que necesita. No hay que instalar nada a mano. Al terminar,
 `./gradlew test` deja un informe navegable en
 `app/build/reports/tests/test/index.html`.
+
+## El punto de partida
+
+Al clonar, las 17 pruebas están en rojo con `NotImplementedError`, porque las
+dieciocho funciones dicen `???`. Su trabajo es reemplazar cada `???` y ver las
+pruebas ponerse en verde.
 
 ## Las funciones
 
@@ -137,7 +143,7 @@ con `mermaid`. No se aceptan imágenes insertadas ni archivos por fuera de
 
 | Qué | Cuándo |
 |---|---|
-| Entrega de avance: las funciones secuenciales y sus pruebas | lunes 23 de noviembre de 2026 |
+| Entrega de avance: las funciones secuenciales y sus pruebas | jueves 19 de noviembre de 2026 |
 | Entrega final, por el campus | miércoles 16 de diciembre de 2026, 23:59 |
 | Sustentación, en el horario de clase | jueves 17 de diciembre de 2026 |
 

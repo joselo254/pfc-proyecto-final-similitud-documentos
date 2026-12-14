@@ -8,7 +8,8 @@ import SimilitudPar._
 
 /**
  * Pruebas de contrato de la versión paralela: cada una compara contra la
- * versión secuencial, que es la condición que pide el enunciado.
+ * versión secuencial, que es la condición que pide el enunciado. No se
+ * modifican.
  */
 @RunWith(classOf[JUnitRunner])
 class SimilitudParTest extends AnyFunSuite {
