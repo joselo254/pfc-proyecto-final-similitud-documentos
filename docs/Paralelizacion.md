@@ -217,6 +217,13 @@ con $n=400$ son:
 | ranking | 0,0 | 0 | 0,0 | 0 |
 | **Suma de etapas** | **475,8** | | **≈ 242,1** | |
 
+Los tiempos de esta tabla se midieron en una ejecución aparte de la de la
+Tabla 4 (la función `etapas()` de `App.scala`, que vuelve a medir cada etapa), por
+lo que pueden diferir de ella en una o dos décimas. Por ejemplo, las huellas con
+$n=400$ aparecen con 30,1 ms aquí y con 30,8 ms en la Tabla 4: es ruido de medición
+(sección 2), no un error de transcripción. Las columnas paralelas de huellas
+(24,2 ms) e índice (157,4 ms) se tomaron de la Tabla 4.
+
 Los tiempos secuenciales y los de las etapas paralelas de huellas e índice salen
 de las mediciones; la comparación paralela de candidatas es una estimación
 proporcional ($385{,}3 \cdot 7152/79800$) porque no se midió por separado. La
@@ -293,4 +300,4 @@ El techo realista de esta implementación con índice es entonces de unas 3 vece
 aun con infinitos procesadores, y lo medido (2,1 veces) queda por debajo del techo
 de 16 hilos (2,8). Para acercarse a las 8,8 veces habría que repartir
 `parejasCandidatas` y hacer que el índice paralelo deje de ser más lento que el
-secuencial.
+secuencial..

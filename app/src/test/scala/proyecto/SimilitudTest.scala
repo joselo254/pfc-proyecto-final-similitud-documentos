@@ -7,10 +7,11 @@ import Similitud._
 
 /**
  * Pruebas de contrato de la versión secuencial: una por función, con los
- * valores de los dos ejemplos del enunciado.
+ * valores de los dos ejemplos del enunciado. No se modifican.
  *
  * La rúbrica pide además cinco casos propios por función, distintos de estos y
- * de los ejemplos del enunciado. Se agregan al final de este archivo.
+ * de los ejemplos del enunciado. Van al final de este archivo o en un archivo
+ * nuevo de esta misma carpeta; las dos formas valen.
  */
 @RunWith(classOf[JUnitRunner])
 class SimilitudTest extends AnyFunSuite {
