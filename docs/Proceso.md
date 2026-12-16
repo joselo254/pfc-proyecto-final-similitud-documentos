@@ -2,15 +2,6 @@
 
 Fundamentos de Programación Funcional y Concurrente — Universidad del Valle
 
-## Integrantes
-
-| Nombre completo | Código |
-|---|---|
-| Jose Emanuel Cuervo Buitrago | 2559905-3743 |
-| Jhon David Ceballos Yate | 2559724-3743 |
-| Sergio Alejandro Quintero Bolivar | 2559869-3743 |
-| Santiago Grajales Cardozo | 2559791-3743 |
-
 ## 1. Alcance del informe
 
 De las doce funciones de la solución secuencial, `fragmentos` es la única que
